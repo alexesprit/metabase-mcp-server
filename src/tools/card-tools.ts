@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { MetabaseClient } from '../client/metabase-client.js'
+import { slimCard } from '../utils/slim.js'
 
 export function addCardTools(server: any, metabaseClient: MetabaseClient) {
   /**
@@ -28,7 +29,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { f?: string; model_id?: number } = {}) => {
       try {
         const cards = await metabaseClient.getCards(args)
-        return JSON.stringify(cards, null, 2)
+        return JSON.stringify(cards.map(slimCard))
       } catch (error) {
         throw new Error(
           `Failed to list cards: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -60,7 +61,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { card_id: number }) => {
       try {
         const card = await metabaseClient.getCard(args.card_id)
-        return JSON.stringify(card, null, 2)
+        return JSON.stringify(slimCard(card))
       } catch (error) {
         throw new Error(
           `Failed to get card ${args.card_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -94,7 +95,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
         name: z.string().describe('Card name'),
         description: z.string().optional().describe('Description'),
         dataset_query: z
-          .unknown()
+          .record(z.unknown())
           .optional()
           .describe(
             'Dataset query object - fully preserved including nested MBQL arrays'
@@ -111,7 +112,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: any) => {
       try {
         const card = await metabaseClient.createCard(args)
-        return JSON.stringify(card, null, 2)
+        return JSON.stringify(slimCard(card))
       } catch (error) {
         throw new Error(
           `Failed to create card: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -135,7 +136,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
   server.addTool({
     name: 'update_card',
     description:
-      "Modify an existing Metabase card's name, description, query definition, visualization type, or settings - use this to fix broken cards, change chart types, update queries, or move cards between collections",
+      'Modify an existing Metabase card\'s name, description, query definition, visualization type, or settings - use this to fix broken cards, change chart types, update queries, or move cards between collections. Partial updates supported: only fields included in updates are modified, omitted fields are preserved. For example, to rename a card pass only {"name": "New name"}',
     metadata: { isWrite: true },
     parameters: z
       .object({
@@ -158,7 +159,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           args.updates,
           args.query_params
         )
-        return JSON.stringify(card, null, 2)
+        return JSON.stringify(slimCard(card))
       } catch (error) {
         throw new Error(
           `Failed to update card ${args.card_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -257,7 +258,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           collection_preview: args.collection_preview,
           dashboard_id: args.dashboard_id,
         })
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to execute card ${args.card_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -306,7 +307,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           args.export_format,
           args.parameters || {}
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to export card ${args.card_id} as ${
@@ -340,7 +341,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { card_id: number }) => {
       try {
         const result = await metabaseClient.copyCard(args.card_id)
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(slimCard(result))
       } catch (error) {
         throw new Error(
           `Failed to copy card ${args.card_id}: ${
@@ -374,7 +375,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { card_id: number }) => {
       try {
         const result = await metabaseClient.getCardDashboards(args.card_id)
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to get dashboards for card ${args.card_id}: ${
@@ -402,7 +403,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async () => {
       try {
         const result = await metabaseClient.getEmbeddableCards()
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result.map(slimCard))
       } catch (error) {
         throw new Error(
           `Failed to list embeddable cards: ${
@@ -435,7 +436,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { card_id: number }) => {
       try {
         const result = await metabaseClient.createCardPublicLink(args.card_id)
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to create public link for card ${args.card_id}: ${
@@ -468,7 +469,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { card_id: number }) => {
       try {
         const result = await metabaseClient.deleteCardPublicLink(args.card_id)
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to delete public link for card ${args.card_id}: ${
@@ -496,7 +497,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async () => {
       try {
         const result = await metabaseClient.getPublicCards()
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to list public cards: ${
@@ -542,7 +543,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           args.collection_id,
           args.dashboard_id
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to move cards: ${
@@ -581,7 +582,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           args.card_ids,
           args.collection_id
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to move cards to collection: ${
@@ -622,7 +623,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           args.card_id,
           args.parameters || {}
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to execute pivot query for card ${args.card_id}: ${
@@ -661,7 +662,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           args.card_id,
           args.param_key
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to get parameter values for card ${args.card_id}: ${
@@ -707,7 +708,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           args.param_key,
           args.query
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to search parameter values for card ${args.card_id}: ${
@@ -752,7 +753,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           args.param_key,
           args.value
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to get parameter remapping for card ${args.card_id}: ${
@@ -785,7 +786,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { card_id: number }) => {
       try {
         const result = await metabaseClient.getCardQueryMetadata(args.card_id)
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to get query metadata for card ${args.card_id}: ${
@@ -836,7 +837,7 @@ export function addCardTools(server: any, metabaseClient: MetabaseClient) {
           query: args.query,
           exclude_ids: args.exclude_ids,
         })
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to get series for card ${args.card_id}: ${

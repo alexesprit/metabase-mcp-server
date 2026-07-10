@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { MetabaseClient } from '../client/metabase-client.js'
+import { slimDashboard } from '../utils/slim.js'
 
 export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
   /**
@@ -20,7 +21,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async () => {
       try {
         const dashboards = await metabaseClient.getDashboards()
-        return JSON.stringify(dashboards, null, 2)
+        return JSON.stringify(dashboards)
       } catch (error) {
         throw new Error(
           `Failed to fetch dashboards: ${
@@ -55,8 +56,10 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
       .strict(),
     execute: async (args: { dashboard_id: number }) => {
       try {
-        const dashboard = await metabaseClient.getDashboard(args.dashboard_id)
-        return JSON.stringify(dashboard, null, 2)
+        const dashboard = slimDashboard(
+          await metabaseClient.getDashboard(args.dashboard_id)
+        )
+        return JSON.stringify(dashboard)
       } catch (error) {
         throw new Error(
           `Failed to fetch dashboard ${args.dashboard_id}: ${
@@ -90,8 +93,8 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { dashboard_id: number }) => {
       try {
         const dashboard = await metabaseClient.getDashboard(args.dashboard_id)
-        const cards = dashboard.dashcards || []
-        return JSON.stringify(cards, null, 2)
+        const cards = slimDashboard(dashboard).dashcards || []
+        return JSON.stringify(cards)
       } catch (error) {
         throw new Error(
           `Failed to fetch cards for dashboard ${args.dashboard_id}: ${
@@ -127,7 +130,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
         const result = await metabaseClient.getDashboardRelatedEntities(
           args.dashboard_id
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to fetch related entities for dashboard ${
@@ -163,7 +166,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
         const result = await metabaseClient.getDashboardRevisions(
           args.dashboard_id
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to fetch revisions for dashboard ${args.dashboard_id}: ${
@@ -191,7 +194,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async () => {
       try {
         const dashboards = await metabaseClient.getEmbeddableDashboards()
-        return JSON.stringify(dashboards, null, 2)
+        return JSON.stringify(dashboards)
       } catch (error) {
         throw new Error(
           `Failed to fetch embeddable dashboards: ${
@@ -219,7 +222,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async () => {
       try {
         const dashboards = await metabaseClient.getPublicDashboards()
-        return JSON.stringify(dashboards, null, 2)
+        return JSON.stringify(dashboards)
       } catch (error) {
         throw new Error(
           `Failed to fetch public dashboards: ${
@@ -277,7 +280,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
     }) => {
       try {
         const dashboard = await metabaseClient.createDashboard(args)
-        return JSON.stringify(dashboard, null, 2)
+        return JSON.stringify(dashboard)
       } catch (error) {
         throw new Error(
           `Failed to create dashboard: ${
@@ -313,7 +316,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
         const result = await metabaseClient.createDashboardPublicLink(
           args.dashboard_id
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to create public link for dashboard ${args.dashboard_id}: ${
@@ -377,7 +380,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           from_dashboard_id,
           copyData
         )
-        return JSON.stringify(dashboard, null, 2)
+        return JSON.stringify(dashboard)
       } catch (error) {
         throw new Error(
           `Failed to copy dashboard ${args.from_dashboard_id}: ${
@@ -476,7 +479,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           dashboard_id,
           cardData
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(slimDashboard(result))
       } catch (error) {
         throw new Error(
           `Failed to add card to dashboard ${args.dashboard_id}: ${
@@ -567,7 +570,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           args.dashboard_id,
           cardData
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(slimDashboard(result))
       } catch (error) {
         throw new Error(
           `Failed to add text block to dashboard ${args.dashboard_id}: ${
@@ -600,7 +603,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { dashboard_id: number }) => {
       try {
         const result = await metabaseClient.favoriteDashboard(args.dashboard_id)
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to favorite dashboard ${args.dashboard_id}: ${
@@ -639,7 +642,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           args.dashboard_id,
           args.revision_id
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to revert dashboard ${args.dashboard_id}: ${
@@ -676,7 +679,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { dashboard: any }) => {
       try {
         const result = await metabaseClient.saveDashboard(args.dashboard)
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to save dashboard: ${
@@ -718,7 +721,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           args.parent_collection_id,
           args.dashboard
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to save dashboard to collection ${
@@ -748,7 +751,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
   server.addTool({
     name: 'update_dashboard',
     description:
-      'Update dashboard properties including name, description, parameters, and settings - use this to maintain metadata, reorganize content, or configure sharing',
+      'Update dashboard metadata only (name, description, collection, archive status). Do NOT use for card layout or tab changes — use update_dashboard_cards instead.',
     metadata: { isWrite: true },
     parameters: z
       .object({
@@ -802,7 +805,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           dashboard_id,
           updates
         )
-        return JSON.stringify(dashboard, null, 2)
+        return JSON.stringify(dashboard)
       } catch (error) {
         throw new Error(
           `Failed to update dashboard ${args.dashboard_id}: ${
@@ -833,7 +836,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
   server.addTool({
     name: 'update_dashboard_cards',
     description:
-      '⚠️ DANGER: REPLACES ALL dashboard cards - any cards not in the array will be DELETED. To update a single card, first get_dashboard to fetch ALL cards, then include ALL of them with your modifications. This affects ALL tabs.',
+      '⚠️ REPLACES ALL dashboard cards and their tab/position assignments. Use this for moving cards between tabs or restructuring layout. First get_dashboard to fetch ALL cards, then include ALL of them with modifications (card_id, dashboard_tab_id, row, col, size_x, size_y). Cards not included will be REMOVED.',
     metadata: { isWrite: true },
     parameters: z
       .object({
@@ -863,7 +866,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           args.dashboard_id,
           args.cards
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(slimDashboard(result))
       } catch (error) {
         throw new Error(
           `Failed to update cards on dashboard ${args.dashboard_id}: ${
@@ -999,7 +1002,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           args.dashboard_id,
           args.dashcard_ids
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to remove cards from dashboard ${args.dashboard_id}: ${
@@ -1034,7 +1037,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
         const result = await metabaseClient.unfavoriteDashboard(
           args.dashboard_id
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to unfavorite dashboard ${args.dashboard_id}: ${
@@ -1127,7 +1130,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
         )
 
         const results = args.limit ? filtered.slice(0, args.limit) : filtered
-        return JSON.stringify(results, null, 2)
+        return JSON.stringify(results)
       } catch (error) {
         throw new Error(
           `Failed to search dashboards: ${
@@ -1207,7 +1210,7 @@ export function addDashboardTools(server: any, metabaseClient: MetabaseClient) {
           args.dashcard_id,
           args.updates
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(slimDashboard(result))
       } catch (error) {
         throw new Error(
           `Failed to update dashcard ${args.dashcard_id} on dashboard ${args.dashboard_id}: ${

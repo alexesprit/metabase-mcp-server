@@ -20,7 +20,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
     execute: async () => {
       try {
         const databases = await metabaseClient.getDatabases()
-        return JSON.stringify(databases, null, 2)
+        return JSON.stringify(databases)
       } catch (error) {
         throw new Error(
           `Failed to fetch databases: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -52,7 +52,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
     execute: async (args: { database_id: number }) => {
       try {
         const database = await metabaseClient.getDatabase(args.database_id)
-        return JSON.stringify(database, null, 2)
+        return JSON.stringify(database)
       } catch (error) {
         throw new Error(
           `Failed to fetch database ${args.database_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -116,7 +116,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
     }) => {
       try {
         const database = await metabaseClient.createDatabase(args)
-        return JSON.stringify(database, null, 2)
+        return JSON.stringify(database)
       } catch (error) {
         throw new Error(
           `Failed to create database: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -179,7 +179,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
           database_id,
           updates
         )
-        return JSON.stringify(database, null, 2)
+        return JSON.stringify(database)
       } catch (error) {
         throw new Error(
           `Failed to update database ${args.database_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -272,7 +272,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
           args.engine,
           args.details
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to validate database connection: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -297,7 +297,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
     execute: async () => {
       try {
         const database = await metabaseClient.addSampleDatabase()
-        return JSON.stringify(database, null, 2)
+        return JSON.stringify(database)
       } catch (error) {
         throw new Error(
           `Failed to add sample database: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -330,7 +330,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
         const result = await metabaseClient.checkDatabaseHealth(
           args.database_id
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to check database health for ${args.database_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -363,7 +363,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
         const metadata = await metabaseClient.getDatabaseMetadata(
           args.database_id
         )
-        return JSON.stringify(metadata, null, 2)
+        return JSON.stringify(metadata)
       } catch (error) {
         throw new Error(
           `Failed to fetch metadata for database ${args.database_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -396,7 +396,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
         const schemas = await metabaseClient.getDatabaseSchemas(
           args.database_id
         )
-        return JSON.stringify(schemas, null, 2)
+        return JSON.stringify(schemas)
       } catch (error) {
         throw new Error(
           `Failed to fetch schemas for database ${args.database_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -432,7 +432,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
           args.database_id,
           args.schema_name
         )
-        return JSON.stringify(schema, null, 2)
+        return JSON.stringify(schema)
       } catch (error) {
         throw new Error(
           `Failed to fetch schema ${args.schema_name} for database ${args.database_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
@@ -495,7 +495,7 @@ export function addDatabaseTools(server: any, metabaseClient: MetabaseClient) {
           args.query,
           args.parameters || []
         )
-        return JSON.stringify(result, null, 2)
+        return JSON.stringify(result)
       } catch (error) {
         throw new Error(
           `Failed to execute query on database ${args.database_id}: ${error instanceof Error ? error.message : 'Unknown error'}`
